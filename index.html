@@ -312,7 +312,7 @@
 
   <script>
     // Configuration (loaded from config.js)
-    const { GAS_WEBAPP_URL, DATA_URL, RENDER_LIMIT } = window.APP_CONFIG;
+    const { GAS_WEBAPP_URL, RENDER_LIMIT } = window.APP_CONFIG;
 
     // State Caching
     let rawData = [];
@@ -419,18 +419,9 @@
       return result.data;
     }
 
-    // Fast path: static JSON from GitHub. Fallback: Apps Script.
+    // Data is loaded directly from the Google Sheet through Apps Script.
     async function loadFacilityData() {
-      try {
-        const res = await fetch(DATA_URL, { cache: 'no-cache' });
-        if (!res.ok) throw new Error('Static JSON not available (' + res.status + ')');
-        const json = await res.json();
-        if (!Array.isArray(json) || json.length === 0) throw new Error('Static JSON is empty');
-        return json;
-      } catch (e) {
-        console.warn('Falling back to Apps Script:', e.message);
-        return await callGoogleScript('getFacilityData');
-      }
+      return await callGoogleScript('getFacilityData');
     }
 
     document.addEventListener("DOMContentLoaded", () => {
